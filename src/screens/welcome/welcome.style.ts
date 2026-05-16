@@ -42,6 +42,12 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  statusPressable: {
+    borderRadius: pixel(88),
+  },
+  statusPressablePressed: {
+    opacity: 0.88,
+  },
   statusCircle: {
     width: pixel(156),
     height: pixel(156),

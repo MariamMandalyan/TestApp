@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
-import { Animated, Easing, ScrollView, Text, View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Animated, Easing, Pressable, ScrollView, Text, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import LottieView from "lottie-react-native";
 import { pixel } from "../../utils/nativePixel";
@@ -30,12 +30,23 @@ const STATUS_CENTER = STATUS_DIM / 2;
 const ORBIT_R = STATUS_CENTER - 2;
 
 export const WelcomeScreen = () => {
+  const [cardsVisible, setCardsVisible] = useState(false);
   const translateX = useRef([new Animated.Value(56), new Animated.Value(56), new Animated.Value(56)]).current;
   const opacity = useRef([new Animated.Value(0), new Animated.Value(0), new Animated.Value(0)]).current;
   const borderPulse = useRef(new Animated.Value(0)).current;
   const orbitSpin = useRef(new Animated.Value(0)).current;
 
+  const revealCards = useCallback(() => {
+    if (cardsVisible) return;
+    setCardsVisible(true);
+  }, [cardsVisible]);
+
   useEffect(() => {
+    if (!cardsVisible) return;
+    QUICK_CARDS.forEach((_, i) => {
+      translateX[i].setValue(56);
+      opacity[i].setValue(0);
+    });
     const animations = QUICK_CARDS.map((_, i) => {
       const orderFromRight = CARD_COUNT - 1 - i;
       return Animated.parallel([
@@ -54,7 +65,7 @@ export const WelcomeScreen = () => {
       ]);
     });
     Animated.parallel(animations).start();
-  }, [opacity, translateX]);
+  }, [cardsVisible, opacity, translateX]);
 
   useEffect(() => {
     const pulseLoop = Animated.loop(
@@ -133,51 +144,61 @@ export const WelcomeScreen = () => {
               />
             </Svg>
           </Animated.View>
-          <Animated.View
-            style={[
-              styles.statusCircle,
-              {
-                borderColor: animatedBorderColor,
-                shadowOpacity: animatedShadowOpacity,
-              },
-            ]}
+          <Pressable
+            onPress={revealCards}
+            disabled={cardsVisible}
+            style={({ pressed }) => [styles.statusPressable, pressed && !cardsVisible && styles.statusPressablePressed]}
+            accessibilityRole="button"
+            accessibilityLabel={cardsVisible ? "Not connected" : "Tap to show servers"}
           >
-            <Text style={styles.statusIcon}>^</Text>
-            <Text style={styles.statusText}>Not connected</Text>
-          </Animated.View>
+            <Animated.View
+              style={[
+                styles.statusCircle,
+                {
+                  borderColor: animatedBorderColor,
+                  shadowOpacity: animatedShadowOpacity,
+                },
+              ]}
+            >
+              <Text style={styles.statusIcon}>^</Text>
+              <Text style={styles.statusText}>Not connected</Text>
+            </Animated.View>
+          </Pressable>
         </View>
       </View>
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.cardsRow}
-        style={styles.cardsScroll}
-      >
-        {QUICK_CARDS.map((card, i) => (
-          <Animated.View
-            key={card.title}
-            style={[
-              styles.quickCard,
-              { opacity: opacity[i], transform: [{ translateX: translateX[i] }] },
-            ]}
-          >
-            <Text style={styles.quickCardTag}>{card.tag}</Text>
-            <View style={styles.quickCardIconWrap}>
-              {card.icon === "random" ? (
-                <Text style={styles.quickCardRandomIcon}>↻</Text>
-              ) : (
-                <Text style={styles.quickCardFlag}>{card.flagEmoji}</Text>
-              )}
-            </View>
-            <Text style={styles.quickCardTitle} numberOfLines={2}>
-              {card.title}
-            </Text>
-          </Animated.View>
-        ))}
-      </ScrollView>
+      {cardsVisible ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.cardsRow}
+          style={styles.cardsScroll}
+        >
+          {QUICK_CARDS.map((card, i) => (
+            <Animated.View
+              key={card.title}
+              style={[
+                styles.quickCard,
+                { opacity: opacity[i], transform: [{ translateX: translateX[i] }] },
+              ]}
+            >
+              <Text style={styles.quickCardTag}>{card.tag}</Text>
+              <View style={styles.quickCardIconWrap}>
+                {card.icon === "random" ? (
+                  <Text style={styles.quickCardRandomIcon}>↻</Text>
+                ) : (
+                  <Text style={styles.quickCardFlag}>{card.flagEmoji}</Text>
+                )}
+              </View>
+              <Text style={styles.quickCardTitle} numberOfLines={2}>
+                {card.title}
+              </Text>
+            </Animated.View>
+          ))}
+        </ScrollView>
+      ) : null}
 
-      <Text style={styles.helperText}>Tap to connect</Text>
+      {!cardsVisible ? <Text style={styles.helperText}>Tap to connect</Text> : null}
     </View>
   );
 };
