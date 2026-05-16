@@ -5,10 +5,14 @@ import { colors } from "../../utils/tokens";
 export const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.greyLight,
+    paddingTop: 40,
+    backgroundColor: colors.flowerBg,
   },
   contentContainer: {
-    gap: pixel(16)
+    gap: pixel(16),
+    paddingBottom: pixel(24),
+    paddingTop: pixel(10),
+    paddingHorizontal: pixel(10),
   },
   loaderContainer: {
     paddingTop: pixel(40),
@@ -22,7 +26,7 @@ export const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: colors.greyLight,
+    backgroundColor: colors.flowerBg,
     paddingHorizontal: pixel(16),
   },
 });

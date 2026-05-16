@@ -8,7 +8,7 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: pixel(12),
-    backgroundColor: colors.white,
+    backgroundColor: colors.flowerCard,
   },
   avatar: {
     width: pixel(40),
@@ -16,7 +16,7 @@ export const styles = StyleSheet.create({
     borderRadius: pixel(20),
   },
   name: {
-    color: colors.black,
+    color: colors.flowerInk,
     fontSize: pixel(15),
     fontWeight: "600",
   },

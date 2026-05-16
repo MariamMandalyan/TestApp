@@ -1,5 +1,5 @@
 import { ActivityIndicator, FlatList, View } from "react-native";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { observer } from "mobx-react-lite";
@@ -14,6 +14,25 @@ import { colors } from "../../utils/tokens";
 export const PostsScreen = observer(() => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const wasError = useRef(false);
+  const [visiblePostIds, setVisiblePostIds] = useState<Record<string, true>>({});
+  const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: Array<{ item: PostItem | null }> }) => {
+    setVisiblePostIds((prev) => {
+      const next = { ...prev };
+      let changed = false;
+      viewableItems.forEach((entry) => {
+        const post = entry.item;
+        if (post && !next[post.id]) {
+          next[post.id] = true;
+          changed = true;
+        }
+      });
+      return changed ? next : prev;
+    });
+  }).current;
+  const viewabilityConfig = useRef({
+    itemVisiblePercentThreshold: 12,
+    minimumViewTime: 40,
+  }).current;
 
   useEffect(() => {
     if (!postsStore.isInitialized && !postsStore.isLoading) {
@@ -52,12 +71,14 @@ export const PostsScreen = observer(() => {
       keyExtractor={(item) => item.id}
       refreshing={postsStore.isRefreshing && !postsStore.isFetchingNextPage}
       onRefresh={postsStore.refreshPosts}
-      onEndReachedThreshold={0.2}
+      onEndReachedThreshold={0.6}
       onEndReached={() => {
         if (postsStore.hasMore && !postsStore.isFetchingNextPage) {
           postsStore.fetchMorePosts();
         }
       }}
+      viewabilityConfig={viewabilityConfig}
+      onViewableItemsChanged={onViewableItemsChanged}
       ListEmptyComponent={
         postsStore.isLoading ? (
           <View style={styles.loaderContainer}>
@@ -72,8 +93,10 @@ export const PostsScreen = observer(() => {
           </View>
         ) : null
       }
-      renderItem={({ item }) => (
+      renderItem={({ item, index }) => (
         <Post
+          animationIndex={index}
+          isVisible={Boolean(visiblePostIds[item.id])}
           authorName={item.author.displayName}
           authorAvatarUri={item.author.avatarUrl}
           title={item.title}

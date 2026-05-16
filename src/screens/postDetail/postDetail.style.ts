@@ -4,8 +4,9 @@ import { colors } from "../../utils/tokens";
 
 export const styles = StyleSheet.create({
   container: {
+    paddingTop: 45,
     flex: 1,
-    backgroundColor: colors.greyLight,
+    backgroundColor: colors.flowerBg,
   },
   contentContainer: {
     paddingBottom: pixel(24),

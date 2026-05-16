@@ -16,6 +16,17 @@ class PostsStore {
     makeAutoObservable(this, {}, { autoBind: true });
   }
 
+  private uniqueById(items: PostItem[]) {
+    const seenIds = new Set<string>();
+    return items.filter((item) => {
+      if (seenIds.has(item.id)) {
+        return false;
+      }
+      seenIds.add(item.id);
+      return true;
+    });
+  }
+
   async loadPosts() {
     this.isLoading = true;
     this.isError = false;
@@ -23,7 +34,7 @@ class PostsStore {
     try {
       const page = await getPosts();
       runInAction(() => {
-        this.posts = page.posts;
+        this.posts = this.uniqueById(page.posts);
         this.nextCursor = page.nextCursor ?? undefined;
         this.hasMore = page.hasMore;
         this.isInitialized = true;
@@ -46,7 +57,7 @@ class PostsStore {
     try {
       const page = await getPosts();
       runInAction(() => {
-        this.posts = page.posts;
+        this.posts = this.uniqueById(page.posts);
         this.nextCursor = page.nextCursor ?? undefined;
         this.hasMore = page.hasMore;
       });
@@ -72,7 +83,7 @@ class PostsStore {
     try {
       const page = await getPosts({ cursor: this.nextCursor });
       runInAction(() => {
-        this.posts = [...this.posts, ...page.posts];
+        this.posts = this.uniqueById([...this.posts, ...page.posts]);
         this.nextCursor = page.nextCursor ?? undefined;
         this.hasMore = page.hasMore;
       });
